@@ -31,8 +31,22 @@ function Login({ destinoAposLogin }) {
   function logar() {
     limparErroLogin();
 
+    const email = emailDigitado.trim();
+    if (!email && !senhaDigitada) {
+      exibirErroLogin("Preencha o e-mail e a senha para entrar.");
+      return;
+    }
+    if (!email) {
+      exibirErroLogin("Informe seu e-mail para entrar.");
+      return;
+    }
+    if (!senhaDigitada) {
+      exibirErroLogin("Informe sua senha para entrar.");
+      return;
+    }
+
     api.post("/usuarios/login", {
-      email: emailDigitado,
+      email,
       senha: senhaDigitada,
       jwtValidityRememberMe: lembrarAcesso
     })
