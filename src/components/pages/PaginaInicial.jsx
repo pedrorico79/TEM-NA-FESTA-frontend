@@ -16,10 +16,10 @@ function PaginaInicial() {
   const navigate = useNavigate();
 
   const [kpis, setKpis] = useState({
-    pedidosAtivos: 0,
-    aguardandoPreparo: 0,
-    emProducao: 0,
-    pagamentosPendentes: 0,
+    pedidosAtivos: null,
+    aguardandoPreparo: null,
+    emProducao: null,
+    pagamentosPendentes: null,
     pagamentosPendentesEntregues: null
   });
 
