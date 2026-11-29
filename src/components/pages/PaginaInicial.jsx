@@ -145,6 +145,13 @@ function PaginaInicial() {
       });
 
 
+    api.get("/pedidos", {
+      params: { atrasados: true, page: 0, size: 1 }
+    })
+      .catch((erro) => {
+        console.error("Erro ao carregar antecipadamente a contagem de pedidos atrasados:", erro);
+      });
+
     buscarLembretes();
 
 
