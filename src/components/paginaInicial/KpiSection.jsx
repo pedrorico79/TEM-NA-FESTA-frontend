@@ -10,7 +10,7 @@ function KpiSection({ kpis, onSelecionar }) {
         iconColor="#16a34a"
         iconBackground="#dcfce7"
         title="PEDIDOS ATIVOS"
-        value={kpis.pedidosAtivos}
+        value={kpis.pedidosAtivos ?? "—"}
         onClick={() => onSelecionar("ATIVOS")}
       />
 
@@ -19,7 +19,7 @@ function KpiSection({ kpis, onSelecionar }) {
         iconColor="#3b82f6"
         iconBackground="#dbeafe"
         title="CONFIRMADOS"
-        value={kpis.aguardandoPreparo}
+        value={kpis.aguardandoPreparo ?? "—"}
         onClick={() => onSelecionar("CONFIRMADO")}
       />
 
@@ -28,7 +28,7 @@ function KpiSection({ kpis, onSelecionar }) {
         iconColor="#f59e0b"
         iconBackground="#fef3c7"
         title="EM PRODUÇÃO"
-        value={kpis.emProducao}
+        value={kpis.emProducao ?? "—"}
         onClick={() => onSelecionar("EM_PRODUCAO")}
       />
 
@@ -37,7 +37,7 @@ function KpiSection({ kpis, onSelecionar }) {
         iconColor="#ef4444"
         iconBackground="#fee2e2"
         title="PAGAMENTOS PENDENTES"
-        value={kpis.pagamentosPendentes}
+        value={kpis.pagamentosPendentes ?? "—"}
         description={pagamentosPendentesEntregues > 0
           ? `${pagamentosPendentesEntregues} já entregue${pagamentosPendentesEntregues === 1 ? "" : "s"}`
           : "\u00a0"}
