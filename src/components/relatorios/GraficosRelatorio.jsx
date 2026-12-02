@@ -1,4 +1,4 @@
-import GraficoPedidosSemana from "./GraficoPedidosSemana";
+import GraficoPedidos from "./GraficoPedidos";
 
 import GraficoComparativoEventos from "./GraficoComparativoEventos";
 
@@ -16,11 +16,9 @@ return (
 
             <div className="card-relatorio">
 
-                <h2>Pedidos por semana</h2>
+                <h2>Pedidos por {props.seriePedidos.unidade}</h2>
 
-                <GraficoPedidosSemana
-                    dados={props.pedidosPorSemana}
-                />
+                <GraficoPedidos dados={props.seriePedidos.dados} />
 
             </div>
 

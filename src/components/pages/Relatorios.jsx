@@ -6,82 +6,17 @@ import Kpi from "../shared/kpi/Kpi";
 import Menu from "../shared/menu/Menu";
 import FiltrosRelatorio from "../relatorios/FiltrosRelatorio";
 import GraficosRelatorio from "../relatorios/GraficosRelatorio";
+import { agruparPedidos } from "../relatorios/agruparPedidos";
 import LoadingState from "../shared/LoadingState";
 import { formatarMoeda, formatarPercentual } from "../relatorios/formatarPercentual";
 
 import "../css/Relatorios.css";
 
-function lerDataLocal(valor) {
-    if (!valor) return null;
-    const [ano, mes, dia] = String(valor).slice(0, 10).split("-").map(Number);
-    if (!ano || !mes || !dia) return null;
-    return new Date(ano, mes - 1, dia);
-}
-
-function obterInicioSemana(data) {
-    const inicio = new Date(data);
-    inicio.setHours(0, 0, 0, 0);
-    inicio.setDate(inicio.getDate() - inicio.getDay());
-    return inicio;
-}
-
-function chaveData(data) {
-    return `${data.getFullYear()}-${String(data.getMonth() + 1).padStart(2, "0")}-${String(data.getDate()).padStart(2, "0")}`;
-}
-
-function formatarDiaMes(data) {
-    return `${String(data.getDate()).padStart(2, "0")}/${String(data.getMonth() + 1).padStart(2, "0")}`;
-}
-
-function criarIntervalosSemanais(inicio, fim) {
-    if (!inicio || !fim || inicio > fim) return [];
-    const semanas = [];
-    const primeiraSemana = obterInicioSemana(inicio);
-    const ultimaSemana = obterInicioSemana(fim);
-
-    for (let cursor = primeiraSemana, indice = 1; cursor <= ultimaSemana; indice += 1) {
-        const proximaSemana = new Date(cursor);
-        proximaSemana.setDate(proximaSemana.getDate() + 7);
-        const inicioIntervalo = new Date(Math.max(cursor.getTime(), inicio.getTime()));
-        const fimIntervalo = new Date(Math.min(proximaSemana.getTime() - 86400000, fim.getTime()));
-        semanas.push({
-            chave: chaveData(cursor),
-            rotulo: `Sem ${indice}`,
-            periodo: `${formatarDiaMes(inicioIntervalo)} - ${formatarDiaMes(fimIntervalo)}`,
-            quantidade: 0,
-        });
-        cursor = proximaSemana;
-    }
-    return semanas;
-}
-
-function preencherSemanasDoRelatorio(dados, dataInicio, dataFim) {
-    const inicio = lerDataLocal(dataInicio);
-    const fim = lerDataLocal(dataFim);
-    if (!inicio || !fim) return [];
-    const semanas = criarIntervalosSemanais(inicio, fim);
-    const semanasAtivas = new Set();
-
-    (dados || []).forEach((item) => {
-        const inicioPeriodo = String(item.periodo || "").match(/^(\d{2})\/(\d{2})/);
-        if (!inicioPeriodo) return;
-        const dia = Number(inicioPeriodo[1]);
-        const mes = Number(inicioPeriodo[2]);
-        const semana = semanas.find((candidata) => {
-            if (semanasAtivas.has(candidata.chave)) return false;
-            for (let ano = inicio.getFullYear() - 1; ano <= fim.getFullYear() + 1; ano += 1) {
-                const data = new Date(ano, mes - 1, dia);
-                if (data >= inicio && data <= fim && chaveData(obterInicioSemana(data)) === candidata.chave) return true;
-            }
-            return false;
-        });
-        if (semana) {
-            semana.quantidade = Number(item.quantidade || 0);
-            semanasAtivas.add(semana.chave);
-        }
+async function carregarSeriePedidos({ de, ate, eventoId }) {
+    const { data } = await api.get("/relatorios/busca-dinamica", {
+        params: { dataInicio: de, dataFim: ate, eventoId },
     });
-
-    return semanas.map(({ chave, ...semana }) => semana);
+    return agruparPedidos(data || [], de, ate);
 }
 
 function Relatorios() {
@@ -114,7 +49,7 @@ function Relatorios() {
     const [eventosComDados, setEventosComDados] = useState(null);
     const [verificandoEventos, setVerificandoEventos] = useState(false);
     const [kpis, setKpis] = useState(null);
-    const [pedidosPorSemana, setPedidosPorSemana] = useState([]);
+    const [seriePedidos, setSeriePedidos] = useState(null);
     const [produtosMaisVendidos, setProdutosMaisVendidos] = useState([]);
     const [comparativoEventos, setComparativoEventos] = useState([]);
     const [agrupamentoEvento, setAgrupamentoEvento] = useState("NENHUM");
@@ -267,7 +202,7 @@ function Relatorios() {
         async function carregarPorEvento() {
             if (!eventoSelecionado) {
                 setKpis(null);
-                setPedidosPorSemana([]);
+                setSeriePedidos(null);
                 setProdutosMaisVendidos([]);
                 setComparativoEventos([]);
                 setAgrupamentoEvento("NENHUM");
@@ -279,7 +214,7 @@ function Relatorios() {
             const evento = eventos.find((item) => String(item.id) === eventoSelecionado);
             if (!evento?.dataInicio || !evento?.dataFim) {
                 setKpis(null);
-                setPedidosPorSemana([]);
+                setSeriePedidos(null);
                 setProdutosMaisVendidos([]);
                 setComparativoEventos([]);
                 setAgrupamentoEvento("NENHUM");
@@ -297,7 +232,7 @@ function Relatorios() {
             };
             const respostas = await Promise.allSettled([
                 api.get("/relatorios/kpis", { params }),
-                api.get("/relatorios/pedidos-por-semana", { params }),
+                carregarSeriePedidos(params),
                 api.get("/relatorios/produtos-mais-vendidos", {
                     params: { ...params, page: 0, size: 10 },
                 }),
@@ -306,11 +241,9 @@ function Relatorios() {
 
             if (!ativo) return;
 
-            const [kpi, semana, produtos, evolucao] = respostas;
+            const [kpi, serie, produtos, evolucao] = respostas;
             setKpis(kpi.status === "fulfilled" ? kpi.value.data : null);
-            setPedidosPorSemana(semana.status === "fulfilled"
-                ? preencherSemanasDoRelatorio(semana.value.data || [], evento.dataInicio, evento.dataFim)
-                : []);
+            setSeriePedidos(serie.status === "fulfilled" ? serie.value : null);
             setProdutosMaisVendidos(produtos.status === "fulfilled"
                 ? produtos.value.data?.content || []
                 : []);
@@ -337,7 +270,7 @@ function Relatorios() {
             const params = { de: dataInicial, ate: dataFinal };
             const respostas = await Promise.allSettled([
                 api.get("/relatorios/kpis", { params }),
-                api.get("/relatorios/pedidos-por-semana", { params }),
+                carregarSeriePedidos(params),
                 api.get("/relatorios/produtos-mais-vendidos", {
                     params: { ...params, page: 0, size: 10 },
                 }),
@@ -345,12 +278,10 @@ function Relatorios() {
             ]);
 
             if (!ativo) return;
-            const [kpi, semana, produtos, eventosResponse] = respostas;
+            const [kpi, serie, produtos, eventosResponse] = respostas;
             setAgrupamentoEvento("NENHUM");
             setKpis(kpi.status === "fulfilled" ? kpi.value.data : null);
-            setPedidosPorSemana(semana.status === "fulfilled"
-                ? preencherSemanasDoRelatorio(semana.value.data || [], dataInicial, dataFinal)
-                : []);
+            setSeriePedidos(serie.status === "fulfilled" ? serie.value : null);
             setProdutosMaisVendidos(produtos.status === "fulfilled" ? produtos.value.data?.content || [] : []);
             const dadosComparativo = eventosResponse.status === "fulfilled" ? eventosResponse.value.data || [] : [];
             setComparativoEventos(dadosComparativo);
@@ -485,7 +416,7 @@ function Relatorios() {
                 </section>
 
                 <GraficosRelatorio
-                    pedidosPorSemana={pedidosPorSemana}
+                    seriePedidos={seriePedidos}
                     comparativoEventos={comparativoEventos}
                     produtosMaisVendidos={produtosMaisVendidos}
                     modoEvento={tipoFiltro === "evento"}
