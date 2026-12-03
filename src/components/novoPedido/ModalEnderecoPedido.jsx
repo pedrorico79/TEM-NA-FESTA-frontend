@@ -152,8 +152,7 @@ function ModalEnderecoPedido({ open, cliente, onClose, onConfirm }) {
     setSalvando(true);
     setErro("");
     try {
-      // null = cliente retira; o pedido fica sem endereço de entrega.
-      await onConfirm(endereco === null ? null : {
+      await onConfirm({
         cep: normalizarCep(endereco.cep),
         logradouro: endereco.logradouro.trim(),
         numero: endereco.numero.trim(),
@@ -183,11 +182,11 @@ function ModalEnderecoPedido({ open, cliente, onClose, onConfirm }) {
     <Modal
       open={open}
       onClose={salvando ? () => {} : onClose}
-      title="Retirada ou entrega"
+      title="Endereço de entrega"
     >
       {etapa === "escolha" && temEnderecoCliente ? (
         <div className="novo-pedido-endereco-escolha">
-          <p>O cliente vai retirar o pedido ou ele será entregue? Para entrega, confira o endereço do cliente.</p>
+          <p>O endereço de entrega será o mesmo do cliente?</p>
           <div className="novo-pedido-endereco-atual">
             <h3>{cliente?.nome}</h3>
             <div className="novo-pedido-endereco-atual-grid">
@@ -213,13 +212,10 @@ function ModalEnderecoPedido({ open, cliente, onClose, onConfirm }) {
               setErro("");
               setEtapa("formulario");
             }} disabled={salvando}>
-              Entregar em outro endereço
+              Informar outro endereço
             </button>
-            <button type="button" className="secondary-button" onClick={() => confirmar(enderecoClienteAtual)} disabled={salvando}>
-              Entregar no endereço do cliente
-            </button>
-            <button type="button" className="primary-button" onClick={() => confirmar(null)} disabled={salvando}>
-              {salvando ? "Salvando…" : "Cliente vai retirar"}
+            <button type="button" className="primary-button" onClick={() => confirmar(enderecoClienteAtual)} disabled={salvando}>
+              {salvando ? "Salvando…" : "Usar endereço do cliente"}
             </button>
           </div>
         </div>
@@ -228,7 +224,7 @@ function ModalEnderecoPedido({ open, cliente, onClose, onConfirm }) {
           <p className="novo-pedido-endereco-ajuda">
             {temEnderecoCliente
               ? "Informe o endereço específico deste pedido. Ele não altera o cadastro do cliente."
-              : "Se o cliente vai retirar, use o botão \"Cliente vai retirar\". Para entrega, informe o endereço (o cliente não tem um endereço completo cadastrado)."}
+              : "Este cliente não tem um endereço completo cadastrado. Informe o endereço de entrega do pedido."}
           </p>
           <div className="form-grid novo-pedido-endereco-grid">
             <div className="form-group">
@@ -287,11 +283,8 @@ function ModalEnderecoPedido({ open, cliente, onClose, onConfirm }) {
               setEtapa("escolha");
             }} disabled={salvando}>Voltar</button>}
             <button type="button" className="secondary-button" onClick={onClose} disabled={salvando}>Cancelar</button>
-            {!temEnderecoCliente && <button type="button" className="secondary-button" onClick={() => confirmar(null)} disabled={salvando}>
-              Cliente vai retirar
-            </button>}
             <button type="submit" className="primary-button" disabled={salvando}>
-              {salvando ? "Salvando…" : "Entregar neste endereço"}
+              {salvando ? "Salvando…" : "Usar este endereço"}
             </button>
           </div>
         </form>

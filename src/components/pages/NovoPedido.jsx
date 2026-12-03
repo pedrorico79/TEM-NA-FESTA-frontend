@@ -116,6 +116,7 @@ function NovoPedido() {
         cliente: null,
         eventoId: null,
         dataEntrega: "",
+        paraEntrega: false, // a maioria dos pedidos é retirada pelo cliente
         taxaEntrega: "",
         descontoPedidoAjuste: { valor: "", tipo: "R$" },
         observacao: "",
@@ -368,7 +369,7 @@ function NovoPedido() {
             : total + calcularPrecoUnitarioFinal(item) * Number(item.quantidade || 0) + calcularAcrescimoItem(item),
         0
     );
-    const taxaEntrega = Number(pedido.taxaEntrega || 0);
+    const taxaEntrega = pedido.paraEntrega ? Number(pedido.taxaEntrega || 0) : 0;
     const descontoPedidoAjuste = pedido.descontoPedidoAjuste || { valor: "", tipo: "R$" };
     const valorDescontoPedido = Number(descontoPedidoAjuste.valor || 0);
     const totalAntesDesconto = totalItens + taxaEntrega;
@@ -410,6 +411,11 @@ function NovoPedido() {
         }
         if (valorEntrada > 0 && !metodoPagamentoId) {
             return exibirErro(erroMetodosPagamento || "Selecione um método para registrar o pagamento inicial.");
+        }
+        // Retirada: salva direto, sem endereço. Entrega: pede o endereço antes.
+        if (!pedido.paraEntrega) {
+            salvarPedido(null).catch((error) => exibirErro(error.message || "Não foi possível criar o pedido."));
+            return;
         }
         setModalEnderecoAberto(true);
     };
@@ -525,7 +531,7 @@ function NovoPedido() {
                     alterarEntrada={alterarEntrada}
                     statusEntrada={statusEntrada}
                     onAlterarStatusEntrada={setStatusEntrada}
-                    taxaEntrega={pedido.taxaEntrega}
+                    taxaEntrega={taxaEntrega}
                     descontoPedido={descontoPedido}
                     descontoPedidoAjuste={descontoPedidoAjuste}
                     onAlterarDescontoPedido={(valor) => setPedido((atual) => ({
