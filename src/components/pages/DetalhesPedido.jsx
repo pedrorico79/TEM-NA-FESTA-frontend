@@ -592,8 +592,10 @@ function DetalhesPedido() {
         0
     );
 
-    const totalAPagar = Math.max(totalPedido - totalPago, 0);
-    const saldoDisponivel = Math.max(totalPedido - totalComprometido, 0);
+    // Arredonda para centavos: somar valores em reais deixa resíduos como 0,0000001.
+    const centavos = (valor) => Math.round(valor * 100) / 100;
+    const totalAPagar = Math.max(centavos(totalPedido - totalPago), 0);
+    const saldoDisponivel = Math.max(centavos(totalPedido - totalComprometido), 0);
     const podeExibirAcaoPagamento = !pedido.deletado
         && pedido.statusProducao !== "CANCELADO";
     const podeAdicionarPagamento = podeExibirAcaoPagamento && saldoDisponivel > 0;

@@ -35,7 +35,8 @@ function pedidoTemPagamentoPendente(pedido) {
   const recebido = (Array.isArray(pedido.pagamentos) ? pedido.pagamentos : [])
     .filter((pagamento) => pagamento.statusPagamento === "CONFIRMADO")
     .reduce((soma, pagamento) => soma + Number(pagamento.valor ?? 0), 0);
-  return total > recebido;
+  // Compara em centavos: somar valores em reais dá erro de arredondamento (10,19 + 10,18 = 20,3699...).
+  return Math.round(total * 100) > Math.round(recebido * 100);
 }
 
 function calcularDiasAteEntrega(dataEntrega) {
@@ -72,7 +73,7 @@ function Pedidos() {
     return filtrosDaUrl.filter((filtro) => filtrosDisponiveis.includes(filtro));
   });
   const [eventoFiltro, setEventoFiltro] = useState("TODOS");
-  const [ordem, setOrdem] = useState("PEDIDO");
+  const [ordem, setOrdem] = useState("PRIORIDADE");
   const [ordemCrescente, setOrdemCrescente] = useState(true);
 
   // Começa sempre na visualização em grade
@@ -178,6 +179,10 @@ function Pedidos() {
         if (statusFiltros.includes("ATIVOS")) params.ativos = true;
         if (statusFiltros.includes("ATRASADOS")) params.atrasados = true;
         if (eventoFiltro !== "TODOS") params.evento = eventoFiltro;
+        if (ordem !== "PRIORIDADE") {
+          params.ordem = ordem;
+          params.crescente = ordemCrescente;
+        }
         params.page = paginaAtual - 1;
         params.size = itensPorPagina;
 
@@ -260,7 +265,7 @@ function Pedidos() {
       ativa = false;
       clearTimeout(timer);
     };
-  }, [busca, statusFiltros, eventoFiltro, paginaAtual, itensPorPagina]);
+  }, [busca, statusFiltros, eventoFiltro, ordem, ordemCrescente, paginaAtual, itensPorPagina]);
 
   useEffect(() => {
     if (totalPaginas === 0 && paginaAtual !== 1) {
@@ -350,30 +355,8 @@ function Pedidos() {
     };
   });
 
-  const pedidosFiltrados = [...pedidosFormatados].sort((a, b) => {
-    if (ordem === "PEDIDO") {
-      const numeroA = Number(a.id.replace("#", ""));
-      const numeroB = Number(b.id.replace("#", ""));
-
-      return ordemCrescente
-        ? numeroA - numeroB
-        : numeroB - numeroA;
-    }
-
-    if (ordem === "CLIENTE") {
-      const resultado = a.cliente.localeCompare(b.cliente, "pt-BR");
-
-      return ordemCrescente ? resultado : -resultado;
-    }
-
-    if (ordem === "EVENTO") {
-      const resultado = a.campanha.localeCompare(b.campanha, "pt-BR");
-
-      return ordemCrescente ? resultado : -resultado;
-    }
-
-    return 0;
-  });
+  // A ordenação é feita pela API, sobre a lista inteira (não só a página atual).
+  const pedidosFiltrados = pedidosFormatados;
 
   const pedidosPaginados = pedidosFiltrados;
 
@@ -419,14 +402,20 @@ function Pedidos() {
             setBusca("");
             alterarStatusFiltros([]);
             setEventoFiltro("TODOS");
-            setOrdem("PEDIDO");
+            setOrdem("PRIORIDADE");
             setOrdemCrescente(true);
             setPaginaAtual(1);
           }}
           ordem={ordem}
-          setOrdem={setOrdem}
+          setOrdem={(valor) => {
+            setOrdem(valor);
+            setPaginaAtual(1);
+          }}
           ordemCrescente={ordemCrescente}
-          setOrdemCrescente={setOrdemCrescente}
+          setOrdemCrescente={(valor) => {
+            setOrdemCrescente(valor);
+            setPaginaAtual(1);
+          }}
           modoVisualizacao={modoVisualizacao}
           setModoVisualizacao={setModoVisualizacao}
           eventosDisponiveis={opcoesEventos}
