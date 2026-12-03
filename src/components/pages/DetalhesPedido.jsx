@@ -193,7 +193,7 @@ function DetalhesPedido() {
                 }
 
                 setClienteEditavel(cliente);
-                setEnderecoPedido(pedidoRecebido.enderecoEntrega ?? cliente?.endereco ?? null);
+                setEnderecoPedido(pedidoRecebido.enderecoEntrega ?? null);
 
                 // Busca evento
                 let evento = null;
@@ -462,7 +462,7 @@ function DetalhesPedido() {
                     ?? pedido.eventoNome
                     ?? "Evento não encontrado";
             setPedidoApi(pedidoAtualizado);
-            setEnderecoPedido(pedidoAtualizado.enderecoEntrega ?? clienteEditavel?.endereco ?? null);
+            setEnderecoPedido(pedidoAtualizado.enderecoEntrega ?? null);
             setPedido((atual) => ({
                 ...atual,
                 dataEntrega: pedidoAtualizado.dataEntrega,

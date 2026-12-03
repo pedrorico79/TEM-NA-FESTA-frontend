@@ -77,8 +77,8 @@ function DadosCliente({ cliente, endereco, onEditar, onEditarEndereco }) {
 
       <div className="pedido-resumo-endereco">
         <div className="pedido-resumo-endereco-texto">
-          <span className="dado-label">Endereço do pedido</span>
-          <span className="dado-valor">{enderecoCurto || "Não informado"}</span>
+          <span className="dado-label">{enderecoCurto ? "Entrega no endereço" : "Forma de recebimento"}</span>
+          <span className="dado-valor">{enderecoCurto || "Retirada pelo cliente"}</span>
         </div>
         {onEditarEndereco && (
           <button
@@ -93,7 +93,7 @@ function DadosCliente({ cliente, endereco, onEditar, onEditarEndereco }) {
         )}
       </div>
 
-      <details className="pedido-dados-completos pedido-endereco-completo">
+      {enderecoCurto && <details className="pedido-dados-completos pedido-endereco-completo">
         <summary>Ver endereço completo</summary>
         <div className="endereco-pedido-grid">
           {camposEndereco.map(([label, valor]) => (
@@ -107,7 +107,7 @@ function DadosCliente({ cliente, endereco, onEditar, onEditarEndereco }) {
             </div>
           ))}
         </div>
-      </details>
+      </details>}
     </section>
   );
 }
