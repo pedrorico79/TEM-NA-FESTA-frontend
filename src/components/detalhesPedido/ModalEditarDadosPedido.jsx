@@ -73,7 +73,7 @@ function ModalEditarDadosPedido({ open, pedido, enderecoPadrao, eventos = [], er
     setErroCep("");
     setErroRua("");
     if (!open || !pedido) return;
-    const endereco = pedido.enderecoEntrega ?? enderecoPadrao ?? {};
+    const endereco = pedido.enderecoEntrega ?? {}; // sem endereço = retirada pelo cliente
     enderecoOriginal.current = {
       cep: aplicarMascaraCep(endereco.cep || ""),
       logradouro: endereco.logradouro || "",
@@ -129,6 +129,28 @@ function ModalEditarDadosPedido({ open, pedido, enderecoPadrao, eventos = [], er
         buscarPorLogradouro(dadosAtualizados.logradouro, dadosAtualizados.estado);
       }, 350);
     }
+  }
+
+  function marcarRetirada() {
+    setForm((atual) => ({ ...atual, cep: "", logradouro: "", numero: "", complemento: "", bairro: "", cidade: "", estado: "" }));
+    setErro("");
+    setEnderecosEncontrados([]);
+  }
+
+  function usarEnderecoCliente() {
+    const e = enderecoPadrao ?? {};
+    setForm((atual) => ({
+      ...atual,
+      cep: aplicarMascaraCep(e.cep || ""),
+      logradouro: e.logradouro || "",
+      numero: e.numero || "",
+      complemento: e.complemento || "",
+      bairro: e.bairro || "",
+      cidade: e.cidade || "",
+      estado: e.estado || "",
+    }));
+    setErro("");
+    setEnderecosEncontrados([]);
   }
 
   function restaurarEnderecoAtual() {
@@ -365,7 +387,11 @@ function ModalEditarDadosPedido({ open, pedido, enderecoPadrao, eventos = [], er
             <h3 className="form-editar-pedido-subtitulo">Endereço de entrega</h3>
             <button type="button" className="btn-limpar-endereco-pedido" onClick={restaurarEnderecoAtual}>Restaurar endereço atual</button>
           </div>
-          <p className="form-editar-pedido-ajuda">Os campos mostram o endereço atualmente usado neste pedido. Use “Restaurar endereço atual” para desfazer as alterações feitas aqui.</p>
+          <p className="form-editar-pedido-ajuda">Deixe os campos vazios quando o cliente for retirar o pedido. Para entrega, preencha o endereço. “Restaurar endereço atual” desfaz as alterações feitas aqui.</p>
+          <div className="form-editar-pedido-endereco-titulo" style={{ marginTop: 0, justifyContent: "flex-start", gap: 20 }}>
+            <button type="button" className="btn-limpar-endereco-pedido" onClick={marcarRetirada}>Cliente vai retirar</button>
+            {enderecoPadrao?.logradouro && <button type="button" className="btn-limpar-endereco-pedido" onClick={usarEnderecoCliente}>Usar endereço do cliente</button>}
+          </div>
           <div className="form-grid">
           <div className="form-group">
             <label htmlFor="pedido-endereco-cep">CEP</label>

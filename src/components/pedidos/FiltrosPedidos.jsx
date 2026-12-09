@@ -21,7 +21,7 @@ function FiltrosPedidos({
         statusFiltros.length > 0 ||
         eventoFiltro !== "TODOS" ||
         ordem !== "PEDIDO" ||
-        !ordemCrescente;
+        ordemCrescente;
 
     return (
         <div className="filtros-card">

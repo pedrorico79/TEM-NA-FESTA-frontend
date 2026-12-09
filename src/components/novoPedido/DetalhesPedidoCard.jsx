@@ -72,7 +72,7 @@ function DetalhesPedidoCard({
 
       <div className="detalhes-grid">
           <div className="input-group detalhes-data-retirada">
-            <label htmlFor="novo-pedido-data-entrega">Data de retirada *</label>
+            <label htmlFor="novo-pedido-data-entrega">{pedido.paraEntrega ? "Data de entrega *" : "Data de retirada *"}</label>
             <input
               id="novo-pedido-data-entrega"
               type="date"
@@ -85,6 +85,21 @@ function DetalhesPedidoCard({
           </div>
 
           <div className="input-group detalhes-taxa-entrega">
+            <label className="novo-pedido-check-entrega" style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer" }}>
+              <input
+                type="checkbox"
+                checked={Boolean(pedido.paraEntrega)}
+                onChange={(event) => setPedido((atual) => ({
+                  ...atual,
+                  paraEntrega: event.target.checked,
+                  taxaEntrega: event.target.checked ? atual.taxaEntrega : "",
+                }))}
+                style={{ width: 18, height: 18, margin: 0 }}
+              />
+              Pedido para entrega
+            </label>
+            {!pedido.paraEntrega && <small>Sem marcar, o pedido é retirado pelo cliente.</small>}
+            {pedido.paraEntrega && <>
             <label htmlFor="novo-pedido-taxa-entrega">Taxa de entrega (R$)</label>
             <div className="entrada-input novo-pedido-taxa-input">
               <span>R$</span>
@@ -100,6 +115,7 @@ function DetalhesPedidoCard({
                 aria-label="Taxa de entrega em reais"
               />
             </div>
+            </>}
           </div>
 
           <div className="input-group campo-evento detalhes-evento">
