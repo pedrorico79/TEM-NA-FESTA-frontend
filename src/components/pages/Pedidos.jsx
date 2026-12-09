@@ -73,8 +73,9 @@ function Pedidos() {
     return filtrosDaUrl.filter((filtro) => filtrosDisponiveis.includes(filtro));
   });
   const [eventoFiltro, setEventoFiltro] = useState("TODOS");
-  const [ordem, setOrdem] = useState("PRIORIDADE");
-  const [ordemCrescente, setOrdemCrescente] = useState(true);
+  // Padrão: ordem de cadastro, o último pedido cadastrado primeiro.
+  const [ordem, setOrdem] = useState("PEDIDO");
+  const [ordemCrescente, setOrdemCrescente] = useState(false);
 
   // Começa sempre na visualização em grade
   const [modoVisualizacao, setModoVisualizacao] = useState("grid");
@@ -179,10 +180,8 @@ function Pedidos() {
         if (statusFiltros.includes("ATIVOS")) params.ativos = true;
         if (statusFiltros.includes("ATRASADOS")) params.atrasados = true;
         if (eventoFiltro !== "TODOS") params.evento = eventoFiltro;
-        if (ordem !== "PRIORIDADE") {
-          params.ordem = ordem;
-          params.crescente = ordemCrescente;
-        }
+        params.ordem = ordem;
+        params.crescente = ordemCrescente;
         params.page = paginaAtual - 1;
         params.size = itensPorPagina;
 
@@ -402,8 +401,8 @@ function Pedidos() {
             setBusca("");
             alterarStatusFiltros([]);
             setEventoFiltro("TODOS");
-            setOrdem("PRIORIDADE");
-            setOrdemCrescente(true);
+            setOrdem("PEDIDO");
+            setOrdemCrescente(false);
             setPaginaAtual(1);
           }}
           ordem={ordem}

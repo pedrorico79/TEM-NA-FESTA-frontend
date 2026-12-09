@@ -20,8 +20,8 @@ function FiltrosPedidos({
     const temFiltrosAtivos = Boolean(busca.trim()) ||
         statusFiltros.length > 0 ||
         eventoFiltro !== "TODOS" ||
-        ordem !== "PRIORIDADE" ||
-        !ordemCrescente;
+        ordem !== "PEDIDO" ||
+        ordemCrescente;
 
     return (
         <div className="filtros-card">
@@ -134,7 +134,6 @@ function FiltrosPedidos({
                         value={ordem}
                         onChange={setOrdem}
                         options={[
-                            { value: "PRIORIDADE", label: "Entrega mais próxima" },
                             { value: "PEDIDO", label: "Ordem de Pedido" },
                             { value: "CLIENTE", label: "Cliente" },
                             { value: "EVENTO", label: "Evento" }
