@@ -11,7 +11,7 @@ function PaginaInicialHeader() {
 
   return (
     <div className="paginaInicial-top">
-      <h1>Visão Geral - Teste Apresentação</h1>
+      <h1>Visão Geral</h1>
 
       <BotaoAdicionar text="Novo Pedido" size = "small" onClick={() => handleNavigate("/novo-pedido")}/>
     </div>
