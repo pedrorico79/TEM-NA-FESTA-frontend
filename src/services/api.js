@@ -139,3 +139,31 @@ api.interceptors.response.use(
         return Promise.reject(erro);
     }
 );
+
+// Os endpoints de lista do backend são paginados (Spring Data). Sem page/size,
+// o Spring devolve só os 20 primeiros registros, e quem filtra a lista no
+// navegador (busca de cliente e de produto no novo pedido) não enxerga o resto.
+// Esta função percorre todas as páginas e devolve a lista inteira em `data`,
+// no mesmo formato de uma resposta do axios.
+const TAMANHO_PAGINA_LISTA_COMPLETA = 200;
+const LIMITE_PAGINAS_LISTA_COMPLETA = 50;
+
+export async function listarTodos(caminho, params = {}) {
+    const itens = [];
+    for (let pagina = 0; pagina < LIMITE_PAGINAS_LISTA_COMPLETA; pagina += 1) {
+        const response = await api.get(caminho, {
+            params: { ...params, page: pagina, size: TAMANHO_PAGINA_LISTA_COMPLETA }
+        });
+        const dados = response.data;
+        if (Array.isArray(dados)) return { ...response, data: [...itens, ...dados] };
+
+        const conteudo = Array.isArray(dados?.content) ? dados.content : [];
+        itens.push(...conteudo);
+
+        const ultimaPagina = dados?.last === true
+            || conteudo.length < TAMANHO_PAGINA_LISTA_COMPLETA
+            || (Number.isFinite(dados?.totalPages) && pagina + 1 >= dados.totalPages);
+        if (ultimaPagina) return { ...response, data: itens };
+    }
+    return { data: itens };
+}

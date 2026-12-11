@@ -13,7 +13,7 @@ import ModalEnderecoPedido from "../novoPedido/ModalEnderecoPedido";
 
 import { useNavigate } from "react-router-dom";
 
-import { api } from "../../services/api";
+import { api, listarTodos } from "../../services/api";
 import { mensagemErroApi } from "../../utils/mensagemErroApi";
 
 import "../css/NovoPedido.css";
@@ -127,8 +127,8 @@ function NovoPedido() {
 
         async function carregarDados() {
             const resultados = await Promise.allSettled([
-                api.get("/clientes", { params: { ativos: true } }),
-                api.get("/produtos", { params: { ativos: true } }),
+                listarTodos("/clientes", { ativos: true, sort: "id,asc" }),
+                listarTodos("/produtos", { ativos: true, sort: "id,asc" }),
                 api.get("/eventos", { params: { ativos: true } }),
                 api.get("/metodos-pagamento"),
             ]);

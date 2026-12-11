@@ -3,7 +3,7 @@ import Modal from "../shared/modal/Modal";
 import Tabela from "../shared/tabela/Tabela";
 import FiltroDropdown from "../pedidos/FiltroDropdown";
 import ModalAdicionarProduto from "../novoPedido/ModalAdicionarProduto";
-import { api } from "../../services/api";
+import { listarTodos } from "../../services/api";
 
 function valorAjusteVisivel(valor) {
   return Number(valor || 0) === 0 ? "" : valor;
@@ -79,7 +79,7 @@ function ModalEditarItensPedido({ open, itens, descontoPedido = 0, taxaEntrega =
     setTaxaAjuste(valorAjusteVisivel(Number(taxaEntrega || 0)));
     setBusca("");
     setErro("");
-    api.get("/produtos", { params: { ativos: true } })
+    listarTodos("/produtos", { ativos: true, sort: "id,asc" })
       .then((response) => setProdutos(response.data || []))
       .catch((error) => {
         console.error("Erro ao carregar produtos para o pedido:", error);
